@@ -3855,6 +3855,8 @@ ${liveLink}
       }
     }
 
+    let holdResultUntil = 0;
+
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, '0');
@@ -3867,8 +3869,8 @@ ${liveLink}
 
       const liveRace = getNextUpcomingRace();
 
-      // 자동 넘김: 사용자가 특정 경주를 수동으로 보고 있지 않을 때, 경주가 끝나면 자동으로 다음 경주로 전환!
-      if (!userManuallySelected && liveRace && liveRace.id !== currentKey) {
+      // 자동 넘김: 확정 결과가 올라온 뒤 최소 30초 동안은 결과를 충분히 볼 수 있도록 유지 후 다음 경주로 전환!
+      if (!userManuallySelected && Date.now() >= holdResultUntil && liveRace && liveRace.id !== currentKey) {
         selectRace(liveRace.id, false);
       }
 
@@ -3917,9 +3919,13 @@ ${liveLink}
         if (!m) return;
         const fresh = JSON.parse(m[1]);
         let changed = false;
+        let newlyConfirmedId = null;
         fresh.forEach(fr => {
           const cur = RACES.find(x => x.id === fr.id);
           if (cur && JSON.stringify(cur.results) !== JSON.stringify(fr.results)) {
+            if (fr.results && fr.results.status === '확정') {
+              newlyConfirmedId = fr.id;
+            }
             cur.results = fr.results;
             changed = true;
           }
@@ -3932,8 +3938,14 @@ ${liveLink}
         if (changed) {
           renderMasterTable();
           renderQuickRibbon();
-          selectRace(currentKey, userManuallySelected);
-          showToast('🏁 최신 확정 결과가 자동 반영되었습니다!');
+          if (newlyConfirmedId && !userManuallySelected) {
+            holdResultUntil = Date.now() + 30000;
+            selectRace(newlyConfirmedId, false);
+            showToast('🏁 확정 결과 반영! (30초간 표시 후 다음 경주 이동)');
+          } else {
+            selectRace(currentKey, userManuallySelected);
+            showToast('🏁 최신 확정 결과가 자동 반영되었습니다!');
+          }
         }
       } catch (e) {}
     }
