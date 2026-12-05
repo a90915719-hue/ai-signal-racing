@@ -9,10 +9,10 @@
 # 무한 반복 방지: 되돌린 커밋은 메시지가 "guard:" 로 시작합니다. 그 커밋이 다시 트리거해도
 #   워크플로 쪽(github-actions[bot])과 이 스크립트 쪽(메시지) 두 곳에서 건너뜁니다.
 #
-# 입력(환경변수): BRANCH(기본 main) · MAX_TRY(기본 3)
+# 입력(환경변수): BRANCH(기본: GitHub 이 빌드하는 브랜치, 없으면 main) · MAX_TRY(기본 3)
 set -eu
 
-BRANCH="${BRANCH:-main}"
+BRANCH="${BRANCH:-${GITHUB_REF_NAME:-main}}"
 MAX_TRY="${MAX_TRY:-3}"
 
 msg="$(git log -1 --pretty=%s 2>/dev/null || echo '')"
