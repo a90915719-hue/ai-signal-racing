@@ -3663,6 +3663,49 @@ ${liveLink}
       }
     }
 
+    // ====== 우리 두수(ai.h1~h5) 공통 도우미 ======
+    // 토요경마 4두(축 1 + 상대 3)와 일요경마 v3 5두(축 1 + 상대 4)를 같은 코드로 표시한다.
+    function aiPickList(ai) {
+      const src = ai || {};
+      const out = [];
+      ['h1', 'h2', 'h3', 'h4', 'h5'].forEach(k => {
+        const v = (src[k] === undefined || src[k] === null) ? '' : String(src[k]).trim();
+        if (v) out.push(v);
+      });
+      return out;
+    }
+
+    // '3구멍' '6구멍' 처럼 적힌 구멍 수를 읽는다. 없으면 null.
+    function comboHoles(text) {
+      const m = String(text || '').match(/(\d+)\s*구멍/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    // 조합표 문구 — 5두(축 1 + 상대 4 = 3복 6구멍 / 3쌍 12구멍)가 맞는지 확인하고,
+    // 편성 때 적힌 구멍 수가 어긋나면 실제 마번으로 다시 만든다. 4두 이하는 적힌 그대로 둔다.
+    function aiComboTexts(r) {
+      const combos = (r && r.combos) || {};
+      const ai = (r && r.ai) || {};
+      let bok = combos.sambok || '';
+      let ssang = combos.samssang || '';
+      const picks = aiPickList(ai);
+      if (picks.length >= 5) {
+        const axis = String((r && r.axis) || picks[0] || '').trim();
+        const others = picks.filter(n => n !== axis);
+        if (axis && others.length >= 2) {
+          const bokHoles = others.length * (others.length - 1) / 2;
+          const ssangHoles = others.length * (others.length - 1);
+          if (comboHoles(bok) !== bokHoles) {
+            bok = '[👑 축 ' + axis + '번] ➔ ' + others.join(' · ') + ' (' + bokHoles + '구멍)';
+          }
+          if (comboHoles(ssang) !== ssangHoles) {
+            ssang = '[👑 축 ' + axis + '번] ➔ [' + others.join(', ') + '번] (' + ssangHoles + '구멍)';
+          }
+        }
+      }
+      return { bok: bok || '-', ssang: ssang || '-' };
+    }
+
     function renderMasterTable() {
       const seoulTbody = document.getElementById("vr-tbody-seoul");
       const jejuTbody = document.getElementById("vr-tbody-jeju");
@@ -3682,7 +3725,7 @@ ${liveLink}
         const isGo = (r.payoutType === "고배당" || r.payoutType === "중·고배당");
         const td = calcTimeDiff(r.time);
         const ai = r.ai || {};
-        const aiPicks = [ai.h1, ai.h2, ai.h3, ai.h4].filter(Boolean);
+        const aiPicks = aiPickList(ai);
 
         const row = document.createElement("tr");
         row.id = "vr-row-" + r.id;
@@ -3733,9 +3776,10 @@ ${liveLink}
         } else if (isLive) {
           result3HorsesHtml = `<span style="color:#EF4444; font-weight:900; font-size:12px; text-align:center; display:block;">[진행중]</span>`;
         } else {
-          const pickStr = ai.h4 ? `${ai.h1} - ${ai.h2} - ${ai.h3} - ${ai.h4}` : `${ai.h1} - ${ai.h2} - ${ai.h3}`;
-          const pickCntLabel = ai.h4 ? '우리팀 4두' : '우리팀 3두';
-          result3HorsesHtml = `<div style="font-size:14.5px; font-weight:900; color:#34D399; letter-spacing:0.5px; text-align:center; font-family:'Chakra Petch', monospace;">${pickStr}</div><div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
+          const pickStr = aiPicks.join(' - ');
+          const pickCntLabel = `우리팀 ${aiPicks.length}두`;
+          const pickFontSize = aiPicks.length >= 5 ? '11.5px' : '14.5px';
+          result3HorsesHtml = `<div style="font-size:${pickFontSize}; font-weight:900; color:#34D399; letter-spacing:0.2px; text-align:center; font-family:'Chakra Petch', monospace;">${pickStr}</div><div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
         }
 
         // 상태 및 적중 성과 (이모티콘 제거)
@@ -3994,7 +4038,7 @@ ${liveLink}
       const aiGrid = document.getElementById("bb-ai-grid");
       const axisNum = String(r.axis || '').trim();
       const aiList = [];
-      ['h1', 'h2', 'h3', 'h4'].forEach((k, i) => {
+      ['h1', 'h2', 'h3', 'h4', 'h5'].forEach((k, i) => {
         if (!ai[k]) return;
         const isAx = (String(ai[k]).trim() === axisNum);
         const tagMap = r.aiTags || {};
@@ -4002,7 +4046,7 @@ ${liveLink}
         const subText = reasonTag || "상대마";
         aiList.push({ num: ai[k], tag: isAx ? "👑 고정 축마" : ("우리 " + (i + 1) + "두"), sub: isAx ? ("3착 안 고정" + (reasonTag ? " · " + reasonTag : "")) : subText, cls: isAx ? "axis-king" : "interest", isAxis: isAx });
       });
-      aiGrid.className = (aiList.length >= 4) ? "picks-grid-4" : "picks-grid-3";
+      aiGrid.className = (aiList.length >= 5) ? "picks-grid-5" : ((aiList.length === 4) ? "picks-grid-4" : "picks-grid-3");
 
       aiGrid.innerHTML = aiList.map(item => {
         const colorStyle = getHorseColor(item.num);
@@ -4075,9 +4119,9 @@ ${liveLink}
       }
 
       // 3단: 조합표
-      const combos = r.combos || {};
-      document.getElementById("bb-combo-bok").innerText = combos.sambok || "-";
-      document.getElementById("bb-combo-ssang").innerText = combos.samssang || "-";
+      const comboT = aiComboTexts(r);
+      document.getElementById("bb-combo-bok").innerText = comboT.bok;
+      document.getElementById("bb-combo-ssang").innerText = comboT.ssang;
 
       updateCurrentRaceTimer();
     }
