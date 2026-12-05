@@ -1,0 +1,23 @@
+name: guard-restore
+# PC(1호기) 자동화가 index.html 을 옛 판으로 덮어쓰면 GitHub 서버가 정본으로 되돌립니다.
+# 실제 동작은 guard/restore.sh (정본 비교 → 되돌리기 → sw.js 캐시 범프 → 커밋·푸시).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: guard-restore
+  cancel-in-progress: false
+jobs:
+  restore:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 정본과 비교해 되돌리기
+        run: sh guard/restore.sh
