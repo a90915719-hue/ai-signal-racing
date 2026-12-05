@@ -3808,14 +3808,14 @@ ${liveLink}
       return bestRace || RACES[0];
     }
 
-    // 방금 끝난(40분 이내) 경주 중 결과가 확정된 가장 최근 경주
+    // 방금 끝난(60분 이내) 경주 중 결과가 확정된 가장 최근 경주
     function getJustConfirmedRace() {
       let best = null, bestDiff = -Infinity;
       for (const r of RACES) {
         const res = r.results || {};
         if (res.status !== "확정" || !res.r1) continue;
         const td = calcTimeDiff(r.time);
-        if (td.diffMs <= 0 && td.diffMs > -2400000 && td.diffMs > bestDiff) {
+        if (td.diffMs <= 0 && td.diffMs > -3600000 && td.diffMs > bestDiff) {
           bestDiff = td.diffMs;
           best = r;
         }
