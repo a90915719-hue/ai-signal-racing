@@ -3840,7 +3840,7 @@ ${liveLink}
       // 2단: 우리팀 3두(오전) / 4두(오후 연계·보험 보강) 동적 표출
       let hitCount = 0;
       const aiGrid = document.getElementById("bb-ai-grid");
-      const axisNum = String(r.axis || ai.h1 || '').trim();
+      const axisNum = String(r.axis || '').trim();
       const aiList = [];
       ['h1', 'h2', 'h3', 'h4'].forEach((k, i) => {
         if (!ai[k]) return;
@@ -3880,7 +3880,7 @@ ${liveLink}
 
       const aiDescEl = document.getElementById("bb-ai-desc");
       if (aiDescEl) {
-        const axNo = String(r.axis || ai.h1 || "").trim();
+        const axNo = String(r.axis || "").trim();
         const parts = [];
         if (axNo) parts.push('<span style="display:inline-block; padding:2px 8px; border-radius:6px; background:rgba(245,158,11,0.16); color:#FDE68A; border:1px solid rgba(245,158,11,0.6); font-weight:900;">👑 고정 축마 ' + axNo + '번</span>');
         if (isConfirmed && axNo) {
