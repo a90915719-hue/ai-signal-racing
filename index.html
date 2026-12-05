@@ -1803,6 +1803,12 @@
         <div id="bb-ai-desc" style="display:none; margin-top:9px; font-size:12px; line-height:1.55; color:#CBD5E1;"></div>
       </div>
 
+      <!-- 예상가 지목 상세 (신승욱 · 별대박 · 장태풍) -->
+      <div id="bb-video-box" class="stage-section" style="display:none; border:1.5px solid #EF4444; border-radius:12px; padding:11px 13px; margin-top:10px;">
+        <div id="bb-video-title" style="font-weight:950; font-size:13.5px; color:#FCA5A5; margin-bottom:6px;"></div>
+        <div id="bb-video-desc" style="font-size:12.5px; line-height:1.62; color:#E2E8F0;"></div>
+      </div>
+
       <!-- 삼복·삼쌍 조합 -->
       <div class="combo-grid">
         <div class="combo-box" style="border-color: rgba(16,185,129,0.4);">
@@ -4022,24 +4028,16 @@ ${liveLink}
       const vTitle = document.getElementById("bb-video-title");
       const vDesc = document.getElementById("bb-video-desc");
       if (vBox && vTitle && vDesc) {
-        if (r.videoBriefed) {
+        if (!r.videoBriefed) {
+          vBox.style.display = "none";
+        } else {
+          vBox.style.display = "block";
           vBox.style.borderColor = "#EF4444";
           vBox.style.background = "linear-gradient(135deg, rgba(127,29,29,0.45), rgba(15,23,42,0.92))";
           vTitle.style.color = "#FCA5A5";
-          vTitle.innerHTML = `<span>${r.videoTag || '📺 금요브리핑 핵심 승부처'}</span>`;
-          vDesc.innerHTML = `
-            <div style="margin-bottom:6px;"><strong style="color:#FDE047;">[영상 핵심 요약]</strong> ${r.videoSummary}</div>
-            <div style="color:#6EE7B7; font-weight:800;">${r.videoReview}</div>
-          `;
-        } else {
-          vBox.style.borderColor = "#334155";
-          vBox.style.background = "rgba(15, 23, 42, 0.75)";
-          vTitle.style.color = "#94A3B8";
-          vTitle.innerHTML = `<span>${r.videoTag || '📺 금요브리핑 미언급 경주'}</span>`;
-          vDesc.innerHTML = `
-            <div style="color:#CBD5E1; margin-bottom:4px;">${r.videoSummary || ''}</div>
-            <div style="color:#94A3B8; font-size:12px;">${r.videoReview || ''}</div>
-          `;
+          vTitle.innerHTML = `<span>${r.videoTag || '📺 예상가 지목'}</span>`;
+          vDesc.innerHTML = `<div style="margin-bottom:6px;">${r.videoSummary}</div>` +
+            (r.videoReview ? `<div style="color:#6EE7B7; font-weight:800;">▸ ${r.videoReview}</div>` : "");
         }
       }
 
