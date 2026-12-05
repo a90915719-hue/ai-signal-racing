@@ -28,6 +28,13 @@ if [ ! -f guard/index.canonical.html ]; then
   exit 1
 fi
 
+# 정본이 우리 보드인지 확인합니다. 정본까지 옛 판으로 바뀌었다면 그걸로 되돌리면 안 되므로 멈춥니다.
+# (우리 보드 표시: expertTags·bb-ai-desc — 옛 판에는 expertTags 가 없습니다. 표시 이름을 바꾸면 여기도 같이 고칩니다.)
+if ! grep -q "expertTags" guard/index.canonical.html || ! grep -q "bb-ai-desc" guard/index.canonical.html; then
+  echo "::error::정본이 우리 보드 형태가 아닙니다(expertTags·bb-ai-desc 없음) — 옛 판일 수 있어 복원하지 않았습니다. 정본을 확인하세요."
+  exit 1
+fi
+
 git config user.name "guard-bot"
 git config user.email "guard-bot@users.noreply.github.com"
 
