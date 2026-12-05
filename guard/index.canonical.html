@@ -1770,7 +1770,7 @@
           <span style="font-size:13px; font-weight:900; color:#FDE68A;">🏁 다크호스 결과:</span>
           <span id="bb-result-display" style="font-size:12.5px; font-weight:800; color:#CBD5E1;">⏱️ 발주 대기 중 (경주 종료 5분 내 확정 착순 수신)</span>
         </div>
-        <div style="font-size:11px; color:#A5B4FC;">
+        <div id="bb-hold-note" style="font-size:11px; color:#A5B4FC;">
           ※ 결과 확정 시 적중 마번에만 자동으로 네온 불꽃이 점등됩니다.
         </div>
       </div>
@@ -2363,9 +2363,9 @@
       "r1": "8",
       "r2": "7",
       "r3": "3",
-      "p1": "8",
-      "p2": "6",
-      "p3": "5",
+      "p1": "6",
+      "p2": "5",
+      "p3": "7",
       "quin": "37.5",
       "trio": "137.5",
       "tri": "924.1"
@@ -3808,6 +3808,28 @@ ${liveLink}
       return bestRace || RACES[0];
     }
 
+    // 방금 끝난(20분 이내) 경주 중 결과가 확정된 가장 최근 경주
+    function getJustConfirmedRace() {
+      let best = null, bestDiff = -Infinity;
+      for (const r of RACES) {
+        const res = r.results || {};
+        if (res.status !== "확정" || !res.r1) continue;
+        const td = calcTimeDiff(r.time);
+        if (td.diffMs <= 0 && td.diffMs > -1200000 && td.diffMs > bestDiff) {
+          bestDiff = td.diffMs;
+          best = r;
+        }
+      }
+      return best;
+    }
+
+    // 확정 결과를 화면에 붙잡아 두는 시간(기본 30초)
+    function holdConfirmedRace(raceId, seconds, message) {
+      holdResultUntil = Date.now() + seconds * 1000;
+      selectRace(raceId, false);
+      if (message) showToast(message);
+    }
+
     function selectRace(id, isManual = false) {
       if (isManual) {
         userManuallySelected = true;
@@ -4068,11 +4090,14 @@ ${liveLink}
       if (!timerEl) return;
 
       if (cur.results && cur.results.status === '확정') {
+        const holdRemain = Math.ceil((holdResultUntil - Date.now()) / 1000);
         timerEl.className = "bb-race-timer";
         timerEl.style.background = "rgba(16, 185, 129, 0.15)";
         timerEl.style.border = "2px solid #10B981";
         timerEl.style.color = "#6EE7B7";
-        timerEl.innerHTML = `<span style="font-size:18px; font-weight:900;">[결과 확정 완료]</span>`;
+        timerEl.innerHTML = holdRemain > 0
+          ? `<span style="font-size:18px; font-weight:900;">[결과 확정]</span> <span class="digital" style="font-size:18px; font-weight:950;">${holdRemain}초 뒤 다음 경주로</span>`
+          : `<span style="font-size:18px; font-weight:900;">[결과 확정 완료]</span>`;
         return;
       }
 
@@ -4112,8 +4137,22 @@ ${liveLink}
       const liveRace = getNextUpcomingRace();
 
       // 자동 넘김: 확정 결과가 올라온 뒤 최소 30초 동안은 결과를 충분히 볼 수 있도록 유지 후 다음 경주로 전환!
-      if (!userManuallySelected && Date.now() >= holdResultUntil && liveRace && liveRace.id !== currentKey) {
+      const liveIsPending = liveRace && (liveRace.results || {}).status !== "확정";
+      if (!userManuallySelected && Date.now() >= holdResultUntil && liveRace && liveIsPending && liveRace.id !== currentKey) {
         selectRace(liveRace.id, false);
+      }
+
+      // 결과 확인 카운트다운 (확정 직후 30초 동안 몇 초 남았는지 보여 준다)
+      const holdNote = document.getElementById("bb-hold-note");
+      if (holdNote) {
+        const remain = Math.ceil((holdResultUntil - Date.now()) / 1000);
+        if (remain > 0) {
+          holdNote.style.color = "#FDE047";
+          holdNote.innerHTML = `⏳ 방금 확정된 결과입니다 — <b>${remain}초</b> 뒤 다음 경주로 자동 이동`;
+        } else {
+          holdNote.style.color = "#A5B4FC";
+          holdNote.innerHTML = "※ 결과 확정 시 적중 마번에만 자동으로 네온 불꽃이 점등됩니다.";
+        }
       }
 
       // 리본 및 리모컨 카운트다운 및 상태 갱신
@@ -4147,7 +4186,13 @@ ${liveLink}
     
     renderMasterTable();
     const initRace = getNextUpcomingRace();
-    selectRace(initRace ? initRace.id : "서울_1", false);
+    const justConfirmed = getJustConfirmedRace();
+    if (justConfirmed) {
+      holdConfirmedRace(justConfirmed.id, 30,
+        `🏁 방금 확정된 ${justConfirmed.shortTitle} 결과입니다. (30초 뒤 다음 경주로 이동)`);
+    } else {
+      selectRace(initRace ? initRace.id : "서울_1", false);
+    }
     updateClock();
     setInterval(updateClock, 1000);
 
@@ -4188,9 +4233,8 @@ ${liveLink}
           renderMasterTable();
           renderQuickRibbon();
           if (newlyConfirmedId && !userManuallySelected) {
-            holdResultUntil = Date.now() + 30000;
-            selectRace(newlyConfirmedId, false);
-            showToast('🏁 확정 결과 반영! (30초간 표시 후 다음 경주 이동)');
+            holdConfirmedRace(newlyConfirmedId, 30,
+              '🏁 확정 결과 반영! (30초간 표시 후 다음 경주 이동)');
           } else {
             selectRace(currentKey, userManuallySelected);
             showToast('🏁 최신 확정 결과가 자동 반영되었습니다!');
