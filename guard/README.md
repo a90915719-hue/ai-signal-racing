@@ -28,3 +28,10 @@ python3 guard/splice.py --lock     # 지금 index.html을 새 정본으로 저�
 
 `a90915719-hue/ai-signal-racing` 저장소는 **김비서 전담**입니다.
 1호기는 이 저장소의 `index.html`을 만들거나 고치거나 올리지 않습니다.
+
+## 서버 쪽 자동 복원 (2026-12-05 신설)
+
+`.github/workflows/guard-restore.yml` — `main` 에 push 가 들어오면 GitHub 서버가 곧바로 `guard/restore.sh` 를 돌립니다.
+정본과 다르면 **`splice.py --apply` 로 되돌려 커밋**하고(메시지가 `guard:` 로 시작), `sw.js` 캐시 이름도 현재 시각으로 올립니다.
+PC 자동화가 몇 번을 덮어써도 서버에서 바로 되돌아옵니다.
+(1차 방어 = 이 워크플로 · 2차 방어 = 5분마다 도는 `경마 보드 덮어쓰기 자동복구` 액션)
