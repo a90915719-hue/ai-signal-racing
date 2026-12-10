@@ -3518,7 +3518,8 @@ ${liveLink}
         const item = document.createElement("div");
         const isSeoul = (r.meet !== "제주");
         const td = calcTimeDiff(r.time);
-        const isLive = (liveRace && liveRace.id === r.id && calcTimeDiff(r.time).diffMs > -120000);
+        const _dd = calcTimeDiff(r.time).diffMs;
+        const isLive = (liveRace && liveRace.id === r.id && _dd <= 180000 && _dd >= -300000);
         const isDone = (r.results && r.results.status === '확정');
 
         let cdCls = "cd-upcoming";
@@ -3664,7 +3665,8 @@ ${liveLink}
         const tbody = isSeoul ? seoulTbody : jejuTbody;
         const res = r.results || {};
         const isConfirmed = (res.status === "확정" && res.r1 && res.r2 && res.r3);
-        const isLive = (liveRace && liveRace.id === r.id && calcTimeDiff(r.time).diffMs > -120000);
+        const _dd = calcTimeDiff(r.time).diffMs;
+        const isLive = (liveRace && liveRace.id === r.id && _dd <= 180000 && _dd >= -300000);
         const isGo = (r.payoutType === "고배당" || r.payoutType === "중·고배당");
         const td = calcTimeDiff(r.time);
         const ai = r.ai || {};
