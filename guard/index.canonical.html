@@ -3545,7 +3545,7 @@ ${liveLink}
         item.innerHTML = `
           ${liveBadgeHtml}
           <div class="ribbon-name">${r.shortTitle}</div>
-          <div style="font-size:13px; font-weight:950; padding:3px 7px; border-radius:6px; margin:3px 0; white-space:nowrap; background:${r.payoutType === '고배당' ? '#DC2626' : (r.payoutType === '중·고배당' ? '#F59E0B' : '#334155')}; color:${r.payoutType === '고배당' ? '#FFFFFF' : (r.payoutType === '중·고배당' ? '#0B132B' : '#F8FAFC')}; border:1.5px solid ${r.payoutType === '고배당' ? '#FCA5A5' : (r.payoutType === '중·고배당' ? '#FEF08A' : '#94A3B8')}; box-shadow:${r.payoutType === '고배당' ? '0 0 10px rgba(239,68,68,0.65)' : (r.payoutType === '중·고배당' ? '0 0 8px rgba(245,158,11,0.55)' : 'none')};">${r.payoutType === '대기' ? '후반 편성 대기' : (r.payoutType === '고배당' ? '고배당 예상' : (r.payoutType === '중·고배당' ? '중·고배당 예상' : '저배당 예상'))}</div>
+          <div style="font-size:13px; font-weight:950; padding:3px 7px; border-radius:6px; margin:3px 0; white-space:nowrap; background:${r.payoutType === '고배당' ? '#DC2626' : (r.payoutType === '중·고배당' ? '#F59E0B' : '#334155')}; color:${r.payoutType === '고배당' ? '#FFFFFF' : (r.payoutType === '중·고배당' ? '#0B132B' : '#F8FAFC')}; border:1.5px solid ${r.payoutType === '고배당' ? '#FCA5A5' : (r.payoutType === '중·고배당' ? '#FEF08A' : '#94A3B8')}; box-shadow:${r.payoutType === '고배당' ? '0 0 10px rgba(239,68,68,0.65)' : (r.payoutType === '중·고배당' ? '0 0 8px rgba(245,158,11,0.55)' : 'none')};">${r.payoutType === '대기' ? '중반 편성 대기' : (r.payoutType === '고배당' ? '고배당 예상' : (r.payoutType === '중·고배당' ? '중·고배당 예상' : '저배당 예상'))}</div>
           ${expertTagChips(r, 'sm')}
           <div class="ribbon-time">${r.time}</div>
           <div class="ribbon-countdown ${cdCls}" id="rb-cd-${r.id}">${td.short}</div>
@@ -3726,7 +3726,7 @@ ${liveLink}
         } else if (isLive) {
           result3HorsesHtml = `<span style="color:#EF4444; font-weight:900; font-size:12px; text-align:center; display:block;">[진행중]</span>`;
         } else {
-          const pickStr = aiPicks.length ? aiPicks.join(' - ') : '후반 편성 대기';
+          const pickStr = aiPicks.length ? aiPicks.join(' - ') : '중반 편성 대기';
           const pickCntLabel = `우리팀 ${aiPicks.length}두`;
           const pickFontSize = aiPicks.length >= 5 ? '11.5px' : '14.5px';
           result3HorsesHtml = `<div style="font-size:${pickFontSize}; font-weight:900; color:#34D399; letter-spacing:0.2px; text-align:center; font-family:'Chakra Petch', monospace;">${pickStr}</div><div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
@@ -3762,7 +3762,7 @@ ${liveLink}
         } else if (isLive) {
           hitResultHtml = '<span style="background:#EF4444; color:#fff; font-weight:900; padding:2px 6px; border-radius:4px; font-size:11px;">[출격진행]</span>';
         } else {
-          hitResultHtml = `<span style="display:inline-block; padding:4px 9px; border-radius:6px; font-size:13.5px; font-weight:950; white-space:nowrap; background:${r.payoutType === '고배당' ? '#DC2626' : (r.payoutType === '중·고배당' ? '#F59E0B' : '#334155')}; color:${r.payoutType === '고배당' ? '#FFFFFF' : (r.payoutType === '중·고배당' ? '#0B132B' : '#F8FAFC')}; border:1.5px solid ${r.payoutType === '고배당' ? '#FCA5A5' : (r.payoutType === '중·고배당' ? '#FEF08A' : '#94A3B8')}; box-shadow:${r.payoutType === '고배당' ? '0 0 8px rgba(239,68,68,0.55)' : (r.payoutType === '중·고배당' ? '0 0 8px rgba(245,158,11,0.5)' : 'none')};">${r.payoutType === '대기' ? '후반 편성 대기' : (r.payoutType === '고배당' ? '고배당 예상' : (r.payoutType === '중·고배당' ? '중·고배당 예상' : '저배당 예상'))}</span>`;
+          hitResultHtml = `<span style="display:inline-block; padding:4px 9px; border-radius:6px; font-size:13.5px; font-weight:950; white-space:nowrap; background:${r.payoutType === '고배당' ? '#DC2626' : (r.payoutType === '중·고배당' ? '#F59E0B' : '#334155')}; color:${r.payoutType === '고배당' ? '#FFFFFF' : (r.payoutType === '중·고배당' ? '#0B132B' : '#F8FAFC')}; border:1.5px solid ${r.payoutType === '고배당' ? '#FCA5A5' : (r.payoutType === '중·고배당' ? '#FEF08A' : '#94A3B8')}; box-shadow:${r.payoutType === '고배당' ? '0 0 8px rgba(239,68,68,0.55)' : (r.payoutType === '중·고배당' ? '0 0 8px rgba(245,158,11,0.5)' : 'none')};">${r.payoutType === '대기' ? '중반 편성 대기' : (r.payoutType === '고배당' ? '고배당 예상' : (r.payoutType === '중·고배당' ? '중·고배당 예상' : '저배당 예상'))}</span>`;
         }
 
         row.innerHTML = `
@@ -3899,7 +3899,7 @@ ${liveLink}
         payoutEl.style.cssText = "font-size:19px; font-weight:950; padding:6px 14px; border-radius:10px; background:linear-gradient(135deg,#F59E0B,#D97706); color:#0B132B; border:2px solid #FEF08A; box-shadow:0 0 16px rgba(245,158,11,0.75); letter-spacing:0.5px;";
       } else if (r.payoutType === "대기") {
         actionEl.className = "bb-action-badge action-go";
-        actionEl.innerHTML = "[후반 편성 대기]";
+        actionEl.innerHTML = "[중반 편성 대기]";
         payoutEl.innerHTML = "5두 편성 대기";
         payoutEl.style.cssText = "font-size:18px; font-weight:950; padding:6px 14px; border-radius:10px; background:#334155; color:#F8FAFC; border:2px solid #94A3B8; letter-spacing:0.5px;";
       } else {
