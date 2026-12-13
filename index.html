@@ -38,12 +38,12 @@
     .meet-seoul.active { border-left-color: #60A5FA !important; background: rgba(59, 130, 246, 0.28) !important; box-shadow: 0 0 16px rgba(59, 130, 246, 0.4); }
     .time-seoul { background: linear-gradient(135deg, #1E3A8A, #3B82F6) !important; color: #fff !important; border: 1px solid #60A5FA !important; }
 
-    /* 🌊 부산경마 테마 (사파이어 블루) */
+    /* 🌊 서울경마 테마 (사파이어 블루) */
       --busan-blue: #38BDF8;
       --busan-border: #1E40AF;
       --busan-bg: linear-gradient(135deg, #0C1E40, #081329);
 
-      /* 🍊 제주경마 테마 (선셋 탠저린 오렌지) */
+      /* 🍊 부경(영남)경마 테마 (선셋 탠저린 오렌지) */
       --jeju-orange: #FB923C;
       --jeju-border: #C2410C;
       --jeju-bg: linear-gradient(135deg, #381A08, #200E03);
@@ -301,7 +301,7 @@
     .quick-ribbon::-webkit-scrollbar { height: 4px; }
     .quick-ribbon::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-    /* 리본 아이템 - 부산(파랑) / 제주(주황) */
+    /* 리본 아이템 - 서울(파랑) / 부경(주황) */
     .ribbon-item {
       flex: 0 0 auto;
       border-radius: 8px;
@@ -648,7 +648,7 @@
     .combo-tag { font-size: 12px; font-weight: 900; color: var(--gold); margin-bottom: 6px; }
     .combo-val { font-size: 15px; font-weight: 900; color: #FFFFFF; line-height: 1.4; word-break: keep-all; }
 
-    /* 🏁 하단 부산 & 제주 실시간 경주 결과 세로 2열 현황판 */
+    /* 🏁 하단 서울 & 부경 실시간 경주 결과 세로 2열 현황판 */
     .vertical-results-section {
       background: #0B1326;
       border: 2px solid var(--gold);
@@ -1727,13 +1727,14 @@
       </div>
     </div>
 
-    <!-- 상단 퀵 트랙 리본 (부산 / 제주 / 타임 한눈에!) -->
+    <!-- 상단 퀵 트랙 리본 (서울 / 부경 / 타임 한눈에!) -->
+    <!-- 12/13 정정: KRA meet 3 = 부경(영남). 화면 표기는 부경, 내부 CSS 클래스·id 이름(jeju)은 그대로 둠 -->
     <div class="quick-ribbon-container">
       <div class="track-tabs">
         <button class="track-tab-btn active" onclick="filterTrack('ALL', event)">🌟 전체</button>
         <button class="track-tab-btn" onclick="filterTrack('GO', event)">🔥 승부처</button>
         <button class="track-tab-btn tab-busan" onclick="filterTrack('서울', event)">🏇 서울</button>
-        <button class="track-tab-btn tab-jeju" onclick="filterTrack('제주', event)">🏇 제주</button>
+        <button class="track-tab-btn tab-jeju" onclick="filterTrack('부경', event)">🏇 부경</button>
       </div>
       <div class="quick-ribbon" id="quickRibbon"></div>
     </div>
@@ -1749,7 +1750,7 @@
       </div>
 
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <div class="bb-title" id="bb-title">부산 9R (1600m · 메인 중·고배당승부)</div>
+        <div class="bb-title" id="bb-title">서울 9R (1800m · 메인 중·고배당승부)</div>
         <button id="btnReturnLive" onclick="resetToLiveRace()" class="btn-return-live" style="display:none;">실시간 경주로 복귀</button>
       </div>
       
@@ -1826,7 +1827,7 @@
     <div class="vr-master-card" id="verticalResultsSection">
       <div class="vr-master-head">
         <div style="font-size:16px; font-weight:900; color:#FDE68A; display:flex; align-items:center; gap:8px;">
-          <span id="vr-master-title">12/13(일) 일요경마 마번표 (서울 10R · 제주 7R)</span>
+          <span id="vr-master-title">12/13(일) 일요경마 마번표 (서울 10R · 부경 7R)</span>
           <span style="font-size:11px; background:rgba(16,185,129,0.25); color:#34D399; padding:2px 8px; border-radius:12px; border:1px solid #10B981;">실시간 갱신</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1839,7 +1840,7 @@
         </div>
       </div>
 
-      <!-- 캡틴 하명: 이모티콘 100% 제거 & 서울 / 제주 2열 세로 분리 배치 -->
+      <!-- 캡틴 하명: 이모티콘 100% 제거 & 서울 / 부경 2열 세로 분리 배치 -->
       <div class="vr-dual-container" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
         <!-- 좌측: 서울 11경주 세로 표 -->
         <div class="vr-meet-box" style="background:#0F172A; border:1.5px solid #1E40AF; border-radius:12px; padding:12px;">
@@ -1859,10 +1860,10 @@
           </table>
         </div>
 
-        <!-- 우측: 제주 6경주 세로 표 -->
+        <!-- 우측: 부경 7경주 세로 표 -->
         <div class="vr-meet-box" style="background:#0F172A; border:1.5px solid #C2410C; border-radius:12px; padding:12px;">
           <div style="font-size:14.5px; font-weight:900; color:#FB923C; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #C2410C; display:flex; justify-content:space-between; align-items:center;">
-            <span>🏇 제주경마 (총 7경주)</span>
+            <span>🏇 부경경마 (총 7경주)</span>
             <span id="vr-jeju-status" style="font-size:11px; color:#34D399; font-weight:800;">[12/13 실시간]</span>
           </div>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
@@ -1978,10 +1979,10 @@
       <!-- 추천 문구 미리보기 -->
       <div style="background:#0F172A; border:1px solid #334155; border-radius:8px; padding:10px; font-size:11px; color:#94A3B8; line-height:1.5; max-height:110px; overflow-y:auto; text-align:left; word-break:break-all;">
         <strong style="color:#FDE68A;">[전송 문구 미리보기]</strong><br>
-        🏇 [AI 신호등 가족] 12/13(일) 일요경마(서울 10R + 제주 7R) 실시간 5두압축 전광판!<br>
+        🏇 [AI 신호등 가족] 12/13(일) 일요경마(서울 10R + 부경 7R) 실시간 5두압축 전광판!<br>
         형이 정밀 분석해서 완성한 실시간 라이브 전광판이다.<br>
         🔗 [실시간 전광판]: <span id="previewLink">--</span><br>
-        🔥 오늘 고배당 노릴 경주: ①서울3R 12:05 (별대박 3번·장태풍 A급) ②서울6R 14:50 (별대박 10번·장태풍 메인) ③서울1R 10:35 (별대박 3번) · 별대박 고래사냥 서울5R·제주4R, 메인 서울9R
+        🔥 오늘 고배당 노릴 경주: ①서울3R 12:05 (별대박 3번·장태풍 A급) ②서울6R 14:50 (별대박 10번·장태풍 메인) ③서울1R 10:35 (별대박 3번) · 별대박 고래사냥 서울5R·부경4R, 메인 서울9R
       </div>
 
       <button style="width:100%; background:#1E293B; color:#94A3B8; font-weight:700; font-size:12px; padding:9px; border:none; border-radius:8px; margin-top:12px; cursor:pointer;" onclick="closeKakaoModal()">
@@ -2732,14 +2733,14 @@
     }
   },
   {
-    "id": "제주_1",
-    "meet": "제주",
+    "id": "부경_1",
+    "meet": "부경",
     "rcNo": 1,
     "time": "11:25",
     "dist": "1300m",
     "grade": "국6등급",
-    "title": "제주 1R (1300m · 국6등급)",
-    "shortTitle": "제주 1R",
+    "title": "부경 1R (1300m · 국6등급)",
+    "shortTitle": "부경 1R",
     "isRec": true,
     "isOur": true,
     "badgeType": "MIDHIGH",
@@ -2808,14 +2809,14 @@
     }
   },
   {
-    "id": "제주_2",
-    "meet": "제주",
+    "id": "부경_2",
+    "meet": "부경",
     "rcNo": 2,
     "time": "12:45",
     "dist": "1300m",
     "grade": "국6등급",
-    "title": "제주 2R (1300m · 국6등급)",
-    "shortTitle": "제주 2R",
+    "title": "부경 2R (1300m · 국6등급)",
+    "shortTitle": "부경 2R",
     "isRec": true,
     "isOur": true,
     "badgeType": "MIDHIGH",
@@ -2860,7 +2861,7 @@
       "별대박 1",
       "신승욱 6·9"
     ],
-    "videoSummary": "별대박: 6글로벌톱티어는 3·4착 반복으로 인정 안 함, 4비케이빅에어가 앞선을 잡는다 — 제주 준메인 승부는 1판타스틱허니(이효식, 강은석조·2주 간격·내곽 1번·추입). 신승욱: 6번 1순위, 9와일드신기(홍환웅) 가장 재미.",
+    "videoSummary": "별대박: 6글로벌톱티어는 3·4착 반복으로 인정 안 함, 4비케이빅에어가 앞선을 잡는다 — 부경 준메인 승부는 1판타스틱허니(이효식, 강은석조·2주 간격·내곽 1번·추입). 신승욱: 6번 1순위, 9와일드신기(홍환웅) 가장 재미.",
     "videoBriefed": true,
     "videoTag": "📺 별대박·신승욱",
     "videoReview": "우리 5두 6·4·1·2·9 — 신승욱 1순위 6번을 중심에 두고, 별대박의 준메인 픽 1번을 셋째에 넣어 중·고배당을 노립니다.",
@@ -2886,14 +2887,14 @@
     }
   },
   {
-    "id": "제주_3",
-    "meet": "제주",
+    "id": "부경_3",
+    "meet": "부경",
     "rcNo": 3,
     "time": "13:35",
     "dist": "1400m",
     "grade": "국6등급",
-    "title": "제주 3R (1400m · 국6등급)",
-    "shortTitle": "제주 3R",
+    "title": "부경 3R (1400m · 국6등급)",
+    "shortTitle": "부경 3R",
     "isRec": true,
     "isOur": true,
     "badgeType": "MIDHIGH",
@@ -2964,14 +2965,14 @@
     }
   },
   {
-    "id": "제주_4",
-    "meet": "제주",
+    "id": "부경_4",
+    "meet": "부경",
     "rcNo": 4,
     "time": "14:25",
     "dist": "1300m",
     "grade": "국5등급",
-    "title": "제주 4R (1300m · 국5등급)",
-    "shortTitle": "제주 4R",
+    "title": "부경 4R (1300m · 국5등급)",
+    "shortTitle": "부경 4R",
     "isRec": true,
     "isOur": true,
     "badgeType": "MIDHIGH",
@@ -3015,7 +3016,7 @@
     "expertTags": [
       "신승욱 3"
     ],
-    "videoSummary": "신승욱: 3미스팰컨이 초반 발주를 제대로 끊고 앞선에서 전개하면 직선 탄력까지 — 최은경 기수도 이미 숙지, 제주 두 번째 승부. 별대박: 제주 고래사냥(제2 고래사냥) — 6퀸클리버 승급·1아유레디·3미스팰컨·10노던퀸 어느 것도 안정감이 없어 인기 밖에서 터질 판(마번은 비공개).",
+    "videoSummary": "신승욱: 3미스팰컨이 초반 발주를 제대로 끊고 앞선에서 전개하면 직선 탄력까지 — 최은경 기수도 이미 숙지, 부경 두 번째 승부. 별대박: 부경 고래사냥(제2 고래사냥) — 6퀸클리버 승급·1아유레디·3미스팰컨·10노던퀸 어느 것도 안정감이 없어 인기 밖에서 터질 판(마번은 비공개).",
     "videoBriefed": true,
     "videoTag": "📺 신승욱·KRA 데이터",
     "videoReview": "우리 5두 1·3·6·10·11 — 3착내 45%인 1번(서승운)을 맨 앞에, 신승욱이 두 번째 승부처로 꼽은 3번을 붙였습니다.",
@@ -3041,14 +3042,14 @@
     }
   },
   {
-    "id": "제주_5",
-    "meet": "제주",
+    "id": "부경_5",
+    "meet": "부경",
     "rcNo": 5,
     "time": "15:15",
     "dist": "1800m",
     "grade": "국5등급",
-    "title": "제주 5R (1800m · 국5등급)",
-    "shortTitle": "제주 5R",
+    "title": "부경 5R (1800m · 국5등급)",
+    "shortTitle": "부경 5R",
     "isRec": true,
     "isOur": false,
     "badgeType": "WAIT",
@@ -3106,14 +3107,14 @@
     }
   },
   {
-    "id": "제주_6",
-    "meet": "제주",
+    "id": "부경_6",
+    "meet": "부경",
     "rcNo": 6,
     "time": "16:05",
     "dist": "1200m",
     "grade": "국3등급",
-    "title": "제주 6R (1200m · 국3등급)",
-    "shortTitle": "제주 6R",
+    "title": "부경 6R (1200m · 국3등급)",
+    "shortTitle": "부경 6R",
     "isRec": true,
     "isOur": false,
     "badgeType": "WAIT",
@@ -3171,14 +3172,14 @@
     }
   },
   {
-    "id": "제주_7",
-    "meet": "제주",
+    "id": "부경_7",
+    "meet": "부경",
     "rcNo": 7,
     "time": "16:55",
     "dist": "1400m",
     "grade": "2등급",
-    "title": "제주 7R (1400m · 2등급)",
-    "shortTitle": "제주 7R",
+    "title": "부경 7R (1400m · 2등급)",
+    "shortTitle": "부경 7R",
     "isRec": true,
     "isOur": false,
     "badgeType": "WAIT",
@@ -3222,7 +3223,7 @@
     "expertTags": [
       "중반 편성 대기"
     ],
-    "videoSummary": "별대박 제주 메인: 9그레이트톱은 들쭉날쭉, 5닉스고원은 인기인데 수습 기수(-4kg), 6빛나는길은 3착 턱걸이 — 판이 흔들려 숨은 복병에 승부(마번 비공개).",
+    "videoSummary": "별대박 부경 메인: 9그레이트톱은 들쭉날쭉, 5닉스고원은 인기인데 수습 기수(-4kg), 6빛나는길은 3착 턱걸이 — 판이 흔들려 숨은 복병에 승부(마번 비공개).",
     "videoBriefed": false,
     "videoTag": "📺 별대박 메인",
     "videoReview": "",
@@ -3528,7 +3529,7 @@ ${liveLink}
 
       let filtered = RACES;
       if (currentFilter === "서울") filtered = RACES.filter(r => r.meet === "서울");
-      else if (currentFilter === "제주") filtered = RACES.filter(r => r.meet === "제주");
+      else if (currentFilter === "부경") filtered = RACES.filter(r => r.meet === "부경");
       else if (currentFilter === "GO") filtered = RACES.filter(r => r.payoutType === "고배당" || r.payoutType === "중·고배당");
 
       const liveRace = getNextUpcomingRace();
@@ -3589,8 +3590,8 @@ ${liveLink}
       if (seoulDone === 0) lines.push("(아직 확정 경주 없음)");
 
       lines.push("--------------------------------");
-      lines.push("【 제주경마 】");
-      let jejuList = RACES.filter(r => r.meet === "제주");
+      lines.push("【 부경경마 】");
+      let jejuList = RACES.filter(r => r.meet === "부경");
       let jejuDone = 0;
       jejuList.forEach(r => {
         const res = r.results || {};
@@ -4186,7 +4187,7 @@ ${liveLink}
       const countdownEl = document.getElementById("nextRaceCountdown");
       if (countdownEl) {
         if (liveRace) {
-          const isSeoul = (liveRace.meet !== "제주");
+          const isSeoul = (liveRace.meet !== "부경");
           const td = calcTimeDiff(liveRace.time);
           countdownEl.innerHTML = `다음 발주: <b style="color:${isSeoul ? '#38BDF8' : '#FB923C'};">${liveRace.shortTitle} (${liveRace.time})</b> [${td.text}]`;
         } else {
