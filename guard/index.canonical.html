@@ -1721,6 +1721,17 @@
     .battle-chip .bc-picks { font-size: 13px; font-weight: 950; color: #FFFFFF; margin-top: 2px; letter-spacing: 0.3px; }
     .battle-chip .bc-link { font-size: 11.5px; font-weight: 900; color: #7DD3FC; margin-top: 1px; }
     .ribbon-picks { font-size: 11.5px; font-weight: 950; color: #A7F3D0; margin: 2px 0; letter-spacing: 0.2px; }
+    /* 세로 마번표: 우리팀 번호·연계번호 줄 */
+    .vr-pick-line {
+      font-weight: 950; color: #A7F3D0; letter-spacing: 0.4px; text-align: center;
+      font-family: 'Chakra Petch', Pretendard, monospace;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.6); white-space: nowrap;
+    }
+    .vr-link-line {
+      font-size: 12px; font-weight: 900; color: #7DD3FC; text-align: center;
+      margin-top: 2px; white-space: nowrap;
+    }
+    .vr-pick-sub { font-size: 10px; color: #64748B; text-align: center; white-space: nowrap; }
     @media (max-width: 640px) {
       .link-chip .link-pair { font-size: 23px; }
       .link-chip .link-sub { font-size: 9.5px; }
@@ -1733,6 +1744,12 @@
       .time-timer-strip { gap: 6px; }
       .big-time-badge { font-size: 13.5px; padding: 6px 10px; white-space: nowrap; }
       .bb-race-timer { font-size: 16px !important; padding: 8px 11px !important; white-space: nowrap; gap: 6px !important; }
+      /* 세로 마번표: 폰에서는 부경·제주를 위아래로 쌓아 숫자가 쪼개지지 않게 */
+      .vr-dual-container { grid-template-columns: 1fr !important; gap: 10px !important; }
+      .vr-pick-line { font-size: 13px !important; }
+      .vr-link-line { font-size: 11.5px !important; }
+      /* 우리팀 5두 말이름이 잘리지 않게 */
+      .picks-grid-5 .horse-name-label { font-size: 9px !important; }
     }
 
   </style>
@@ -1794,7 +1811,7 @@
     <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
     <div class="bb-version-bar">
       <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R</span>
-      <span class="bb-version-sub">v20261218-1120</span>
+      <span class="bb-version-sub">v20261218-1130</span>
       <span class="bb-version-main" style="color:#A7F3D0;">👑 우리팀 5두 + 🔗 연계번호 반영</span>
     </div>
     <div class="battle-strip-wrap">
@@ -3903,8 +3920,8 @@ ${getKakaoBattleLine()}
           const pickStr = aiPicks.length ? aiPicks.join(' · ') : '중반 편성 대기';
           const pickCntLabel = `우리팀 ${aiPicks.length}두`;
           const pickFontSize = aiPicks.length >= 5 ? '14.5px' : '15.5px';
-          const linkLine = aiPicks.length >= 2 ? `<div style="font-size:12px; font-weight:900; color:#7DD3FC; text-align:center; margin-top:2px;">🔗 ${linkText(r, 2)}</div>` : '';
-          result3HorsesHtml = `<div style="font-size:${pickFontSize}; font-weight:950; color:#A7F3D0; letter-spacing:0.4px; text-align:center; font-family:'Chakra Petch', monospace; text-shadow:0 0 8px rgba(52,211,153,0.6);">👑 ${pickStr}</div>${linkLine}<div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
+          const linkLine = aiPicks.length >= 2 ? `<div class="vr-link-line">🔗 ${linkText(r, 2)}</div>` : '';
+          result3HorsesHtml = `<div class="vr-pick-line" style="font-size:${pickFontSize};">👑 ${pickStr}</div>${linkLine}<div class="vr-pick-sub">${pickCntLabel} (${td.short})</div>`;
         }
 
         // 상태 및 적중 성과 (이모티콘 제거)
