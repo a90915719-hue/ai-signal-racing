@@ -1811,7 +1811,7 @@
     <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
     <div class="bb-version-bar">
       <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R</span>
-      <span class="bb-version-sub">v20261218-1135</span>
+      <span class="bb-version-sub">v20261218-1140</span>
       <span class="bb-version-main" style="color:#A7F3D0;">👑 우리팀 5두 + 🔗 연계번호 반영</span>
     </div>
     <div class="battle-strip-wrap">
@@ -3835,12 +3835,8 @@ ${getKakaoBattleLine()}
         if (axis && others.length >= 2) {
           const bokHoles = others.length * (others.length - 1) / 2;
           const ssangHoles = others.length * (others.length - 1);
-          if (comboHoles(bok) !== bokHoles) {
-            bok = '➔ ' + others.join(' · ') + ' (' + bokHoles + '구멍)';
-          }
-          if (comboHoles(ssang) !== ssangHoles) {
-            ssang = '➔ [' + others.join(', ') + '번] (' + ssangHoles + '구멍)';
-          }
+          bok = '👑 ' + axis + ' 고정 + ' + others.join(' · ') + ' (삼복승 ' + bokHoles + '구멍)';
+          ssang = '👑 ' + axis + ' 1착 + [' + others.join(', ') + '번] (삼쌍승 ' + ssangHoles + '구멍)';
         }
       }
       bok = String(bok || '').replace(/3복/g, '삼복승');
@@ -3941,11 +3937,15 @@ ${getKakaoBattleLine()}
           const axS = String(r.axis || '').trim();
           const axTag = !axS ? '' : (axS === String(res.r1).trim() ? ' <span style="background:#D97706;color:#fff;font-size:10.5px;font-weight:900;padding:2px 5px;border-radius:4px;">[1착]</span>' : ([res.r1,res.r2,res.r3].map(x=>String(x).trim()).includes(axS) ? ' <span style="background:#0284C7;color:#fff;font-size:10.5px;font-weight:900;padding:2px 5px;border-radius:4px;">[3착]</span>' : ''));
           const axisPick = axS || String(aiPicks[0] || '').trim();
-          const comboSet = aiPicks.filter(x => x !== axisPick);
+          const others4 = aiPicks.filter(x => x !== axisPick);
           const top3Nums = [res.r1, res.r2, res.r3].map(x => String(x).trim());
-          const sambokHit = comboSet.length >= 3 && top3Nums.every(x => comboSet.includes(x));
+          const sambokHit = !!axisPick && top3Nums.includes(axisPick) && top3Nums.filter(x => x !== axisPick).every(x => others4.includes(x));
+          const ssangHit = sambokHit && top3Nums[0] === axisPick;
           const trioTxt = (res.trio && res.trio !== '-' && res.trio !== '확정') ? res.trio : '';
-          if (sambokHit) {
+          const triTxt = (res.tri && res.tri !== '-' && res.tri !== '확정') ? res.tri : '';
+          if (ssangHit) {
+            hitResultHtml = '<span style="background:#B45309; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">🔥 삼쌍적중</span>' + (triTxt ? ' <span style="background:#78350F; color:#FDE047; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px; border:1px solid #F59E0B;">' + triTxt + '배</span>' : '');
+          } else if (sambokHit) {
             hitResultHtml = '<span style="background:#D97706; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">🎯 삼복적중</span>' + (trioTxt ? ' <span style="background:#065F46; color:#6EE7B7; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px; border:1px solid #10B981;">' + trioTxt + '배</span>' : '');
           } else if (hitCount === 3) {
             hitResultHtml = '<span style="background:#334155; color:#A7F3D0; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">[3두 진입]</span>';
@@ -4290,12 +4290,16 @@ ${getKakaoBattleLine()}
         const bbAxis = String(r.axis || bbPicks[0] || '').trim();
         const bbCombo = bbPicks.filter(n => n !== bbAxis);
         const bbTop3 = [res.r1, res.r2, res.r3].map(x => String(x || '').trim());
-        const bbSambok = bbCombo.length >= 3 && bbTop3.every(x => bbCombo.includes(x));
+        const bbSambok = !!bbAxis && bbTop3.includes(bbAxis) && bbTop3.filter(x => x !== bbAxis).every(x => bbCombo.includes(x));
+        const bbSsang = bbSambok && bbTop3[0] === bbAxis;
         const bbTrio = (res.trio && res.trio !== '-' && res.trio !== '확정') ? res.trio : '';
         const bbTri = (res.tri && res.tri !== '-' && res.tri !== '확정') ? res.tri : '';
-        if (bbSambok) {
+        if (bbSsang) {
           celebrateEl.style.display = "block";
-          celebrateEl.innerHTML = `🎯 <strong>[삼복승 적중${bbTrio ? ' ' + bbTrio + '배' : ''}]</strong> 3착 세 마리가 모두 우리 조합 안에 들어왔습니다!${bbTri ? ' · 🔥 삼쌍승 ' + bbTri + '배' : ''}`;
+          celebrateEl.innerHTML = `🔥 <strong>[삼쌍승 적중${bbTri ? ' ' + bbTri + '배' : ''}]</strong> ${bbAxis}번이 1착, 나머지 둘도 우리 마번 안에서 들어왔습니다!${bbTrio ? ' · 🎯 삼복승 ' + bbTrio + '배' : ''}`;
+        } else if (bbSambok) {
+          celebrateEl.style.display = "block";
+          celebrateEl.innerHTML = `🎯 <strong>[삼복승 적중${bbTrio ? ' ' + bbTrio + '배' : ''}]</strong> ${bbAxis}번 포함 3착 세 마리가 모두 우리 조합 안에 들어왔습니다!${bbTri ? ' · 삼쌍승은 1착이 빗나갔습니다' : ''}`;
         } else if (hitCount >= 1) {
           celebrateEl.style.display = "block";
           celebrateEl.innerHTML = `🎉 <strong>[우리팀 ${hitCount}두 적중 불꽃 점등!]</strong> 1·2·3착 적중 마번에 네온 불빛이 켜졌습니다!`;
