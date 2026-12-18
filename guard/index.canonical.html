@@ -1811,7 +1811,7 @@
     <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
     <div class="bb-version-bar">
       <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R</span>
-      <span class="bb-version-sub">v20261218-1126</span>
+      <span class="bb-version-sub">v20261218-1131</span>
       <span class="bb-version-main" style="color:#A7F3D0;">👑 우리팀 5두 + 🔗 연계번호 반영</span>
     </div>
     <div class="battle-strip-wrap">
@@ -4298,7 +4298,7 @@ ${getKakaoBattleLine()}
           celebrateEl.innerHTML = `🎯 <strong>[삼복승 적중${bbTrio ? ' ' + bbTrio + '배' : ''}]</strong> 3착 세 마리가 모두 우리 조합 안에 들어왔습니다!${bbTri ? ' · 🔥 삼쌍승 ' + bbTri + '배' : ''}`;
         } else if (hitCount >= 1) {
           celebrateEl.style.display = "block";
-          celebrateEl.innerHTML = `🎉 <strong>[우리팀 ${hitCount}두 적중 불꽃 점등!]</strong> 삼복승까지는 한 마리 빗나갔습니다 — 1·2·3착 적중 마번에 네온 불빛이 켜졌습니다!`;
+          celebrateEl.innerHTML = `🎉 <strong>[우리팀 ${hitCount}두 적중 불꽃 점등!]</strong> 삼복승은 ${3 - hitCount}마리 빗나갔습니다 — 1·2·3착 적중 마번에 네온 불빛이 켜졌습니다!`;
         } else if (totalHits >= 1) {
           celebrateEl.style.display = "block";
           celebrateEl.innerHTML = `✨ <strong>[1단계 참고마 ${totalHits}두 착순 진입!]</strong> 적중 마번에 네온 불빛이 켜졌습니다!`;
