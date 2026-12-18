@@ -1811,7 +1811,7 @@
     <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
     <div class="bb-version-bar">
       <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R</span>
-      <span class="bb-version-sub">v20261218-1130</span>
+      <span class="bb-version-sub">v20261218-1126</span>
       <span class="bb-version-main" style="color:#A7F3D0;">👑 우리팀 5두 + 🔗 연계번호 반영</span>
     </div>
     <div class="battle-strip-wrap">
@@ -1886,7 +1886,7 @@
           <div class="stage-title" style="color:#38BDF8; font-size:15px;">
             <span>🔗 연계번호</span>
           </div>
-          <span style="font-size:10.5px; color:#BAE6FD;">우리 5두 동반 3착 상위</span>
+          <span style="font-size:10.5px; color:#BAE6FD;">삼복승·삼쌍승 동반 3착</span>
         </div>
         <div class="link-grid" id="bb-link-grid"></div>
         <div class="link-foot" id="bb-link-foot">※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값</div>
@@ -3469,8 +3469,9 @@ ${liveLink}
 
 🔥 [전광판 자동 기능]
 • 매주 금·토·일 신승욱 예상 + 실시간 인기도 + KRA 독자데이터로 중·고배당 승부처 자동 세팅
+• 승부는 🎯 삼복승(6구멍) · 🔥 삼쌍승(12구멍) 둘만 한다 — 카드의 조합표 그대로 따라가면 된다
 • 중반(12:30경)·후반(15:00경) 당일 연계번호·실시간 인기도로 5두 자동 업그레이드
-• 카드 맨 위에 👑 우리팀 5두 + 🔗 연계번호(동반 3착 상위 3쌍) 바로 표시
+• 카드 맨 위에 👑 우리팀 5두 + 🔗 연계번호(삼복승·삼쌍승으로 엮을 동반 3착 상위 3쌍) 바로 표시
 
 ${getKakaoBattleLine()}
 • 경기 종료 즉시 1·2·3착 마번 + 인기도 자동 기입 & 적중 시 네온 불꽃 점등!`;
@@ -3842,6 +3843,8 @@ ${getKakaoBattleLine()}
           }
         }
       }
+      bok = String(bok || '').replace(/3복/g, '삼복승');
+      ssang = String(ssang || '').replace(/3쌍/g, '삼쌍승');
       return { bok: bok || '-', ssang: ssang || '-' };
     }
 
@@ -3901,8 +3904,8 @@ ${getKakaoBattleLine()}
             return `<span style="font-size:10px; font-weight:800; padding:1px 4px; border-radius:4px; background:${isBomb ? 'rgba(239,68,68,0.25)' : 'rgba(148,163,184,0.18)'}; color:${isBomb ? '#FCA5A5' : '#CBD5E1'}; border:1px solid ${isBomb ? '#EF4444' : '#475569'};">인${p}${isBomb ? '🔥' : ''}</span>`;
           };
           const popRow = (res.p1 || res.p2 || res.p3) ? `<div style="display:flex; justify-content:center; gap:6px; margin-top:3px;">${fmtPop(res.p1)}${fmtPop(res.p2)}${fmtPop(res.p3)}</div>` : '';
-          const hasDiv = (res.quin && res.quin !== '-') || (res.trio && res.trio !== '확정' && res.trio !== '-') || (res.tri && res.tri !== '확정' && res.tri !== '-');
-          const divRow = hasDiv ? `<div style="margin-top:4px; font-size:10px; font-weight:800; color:#FDE68A; line-height:1.35; text-align:center;">복 <span style="color:#38BDF8;">${res.quin || '-'}</span> · 삼복 <span style="color:#34D399;">${res.trio || '-'}</span> · 삼쌍 <span style="color:#FBBF24;">${res.tri || '-'}</span></div>` : '';
+          const hasDiv = (res.trio && res.trio !== '확정' && res.trio !== '-') || (res.tri && res.tri !== '확정' && res.tri !== '-');
+          const divRow = hasDiv ? `<div style="margin-top:4px; font-size:10.5px; font-weight:900; color:#FDE68A; line-height:1.35; text-align:center;">🎯 삼복 <span style="color:#34D399;">${res.trio || '-'}</span> · 🔥 삼쌍 <span style="color:#FBBF24;">${res.tri || '-'}</span></div>` : '';
           result3HorsesHtml = `
             <div style="font-size:19px; font-weight:950; letter-spacing:2px; text-align:center; font-family:'Chakra Petch', Pretendard, monospace; line-height:1.3;">
               <span class="${r1Glow}" style="color:#FDE047; font-weight:950; text-shadow:0 0 10px rgba(253,224,71,0.8);">${r1Str}</span>
@@ -3937,10 +3940,15 @@ ${getKakaoBattleLine()}
 
           const axS = String(r.axis || '').trim();
           const axTag = !axS ? '' : (axS === String(res.r1).trim() ? ' <span style="background:#D97706;color:#fff;font-size:10.5px;font-weight:900;padding:2px 5px;border-radius:4px;">[1착]</span>' : ([res.r1,res.r2,res.r3].map(x=>String(x).trim()).includes(axS) ? ' <span style="background:#0284C7;color:#fff;font-size:10.5px;font-weight:900;padding:2px 5px;border-radius:4px;">[3착]</span>' : ''));
-          if (hitCount === 3) {
-            hitResultHtml = '<span style="background:#D97706; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">[올킬적중]</span>';
-          } else if (r1Hit && r2Hit) {
-            hitResultHtml = '<span style="background:#D97706; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">[복·쌍적중]</span>';
+          const axisPick = axS || String(aiPicks[0] || '').trim();
+          const comboSet = aiPicks.filter(x => x !== axisPick);
+          const top3Nums = [res.r1, res.r2, res.r3].map(x => String(x).trim());
+          const sambokHit = comboSet.length >= 3 && top3Nums.every(x => comboSet.includes(x));
+          const trioTxt = (res.trio && res.trio !== '-' && res.trio !== '확정') ? res.trio : '';
+          if (sambokHit) {
+            hitResultHtml = '<span style="background:#D97706; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">🎯 삼복적중</span>' + (trioTxt ? ' <span style="background:#065F46; color:#6EE7B7; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px; border:1px solid #10B981;">' + trioTxt + '배</span>' : '');
+          } else if (hitCount === 3) {
+            hitResultHtml = '<span style="background:#334155; color:#A7F3D0; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">[3두 진입]</span>';
           } else if (hitCount >= 2) {
             hitResultHtml = `<span style="background:#059669; color:#fff; font-size:10.5px; font-weight:900; padding:2px 5px; border-radius:4px;">[${hitCount}두적중]</span>`;
           } else if (r1Hit) {
@@ -4116,12 +4124,7 @@ ${getKakaoBattleLine()}
         const ranks = [res.r1, res.r2, res.r3];
         expH.forEach(n => { if (ranks.includes(n)) totalHits++; });
       }
-      if (isConfirmed && totalHits > 0) {
-        celebrateEl.style.display = "block";
-        celebrateEl.innerHTML = `<strong>[적중 성공! 총 ${totalHits}두 착순 진입]</strong> 1·2·3착 적중 마번에 선명한 테두리 불빛이 켜졌습니다.`;
-      } else {
-        celebrateEl.style.display = "none";
-      }
+      celebrateEl.style.display = "none";
 
       if (isConfirmed) {
         const popTag = (p) => {
@@ -4138,9 +4141,8 @@ ${getKakaoBattleLine()}
               <div class="res-pill r3"><span class="res-pill-label">3착</span><span class="res-pill-num">${res.r3}</span>${popTag(res.p3)}</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-              <span style="font-size:12px; font-weight:900; padding:3px 8px; border-radius:6px; background:rgba(56,189,248,0.16); color:#7DD3FC; border:1px solid rgba(56,189,248,0.45);">복승 ${res.quin || "-"}배</span>
-              <span style="font-size:12px; font-weight:900; padding:3px 8px; border-radius:6px; background:rgba(16,185,129,0.16); color:#6EE7B7; border:1px solid rgba(16,185,129,0.45);">삼복승 ${res.trio || "-"}배</span>
-              <span style="font-size:12px; font-weight:900; padding:3px 8px; border-radius:6px; background:rgba(245,158,11,0.2); color:#FDE047; border:1px solid rgba(245,158,11,0.55);">삼쌍승 ${res.tri || "-"}배</span>
+              <span style="font-size:13px; font-weight:900; padding:3px 9px; border-radius:6px; background:rgba(16,185,129,0.18); color:#6EE7B7; border:1.5px solid rgba(16,185,129,0.6);">🎯 삼복승 ${res.trio || "-"}배</span>
+              <span style="font-size:13px; font-weight:900; padding:3px 9px; border-radius:6px; background:rgba(245,158,11,0.22); color:#FDE047; border:1.5px solid rgba(245,158,11,0.7);">🔥 삼쌍승 ${res.tri || "-"}배</span>
             </div>
           </div>
         `;
@@ -4254,7 +4256,7 @@ ${getKakaoBattleLine()}
         `).join('') || '<div style="color:#94A3B8; font-size:12px;">5두 편성 대기</div>';
 
         const rep = todayRepeatNumbers();
-        let foot = hasR3 ? '※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값' : '※ 3착내율 자료 없음 — 우리 5두 조합만 표시';
+        let foot = '🎯 삼복승 6구멍 · 🔥 삼쌍승 12구멍으로 엮을 동반 3착 상위 3쌍<br>' + (hasR3 ? '※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값' : '※ 3착내율 자료 없음 — 우리 5두 조합만 표시');
         if (rep.length) foot += '<br>🔁 오늘 계속 따라오는 번호: ' + rep.map(x => x.n + '(' + x.c + '회)').join(' · ');
         if (linkFoot) linkFoot.innerHTML = foot;
 
@@ -4283,12 +4285,25 @@ ${getKakaoBattleLine()}
         }
       }
 
-      if (isConfirmed && (hitCount >= 1 || totalHits >= 1)) {
-        celebrateEl.style.display = "block";
-        if (hitCount >= 1) {
-          celebrateEl.innerHTML = `🎉 <strong>[우리팀 ${hitCount}두 적중 불꽃 점등!]</strong> 1·2·3착 적중 마번에 네온 불빛이 켜졌습니다!`;
-        } else {
+      if (isConfirmed) {
+        const bbPicks = aiPickList(ai);
+        const bbAxis = String(r.axis || bbPicks[0] || '').trim();
+        const bbCombo = bbPicks.filter(n => n !== bbAxis);
+        const bbTop3 = [res.r1, res.r2, res.r3].map(x => String(x || '').trim());
+        const bbSambok = bbCombo.length >= 3 && bbTop3.every(x => bbCombo.includes(x));
+        const bbTrio = (res.trio && res.trio !== '-' && res.trio !== '확정') ? res.trio : '';
+        const bbTri = (res.tri && res.tri !== '-' && res.tri !== '확정') ? res.tri : '';
+        if (bbSambok) {
+          celebrateEl.style.display = "block";
+          celebrateEl.innerHTML = `🎯 <strong>[삼복승 적중${bbTrio ? ' ' + bbTrio + '배' : ''}]</strong> 3착 세 마리가 모두 우리 조합 안에 들어왔습니다!${bbTri ? ' · 🔥 삼쌍승 ' + bbTri + '배' : ''}`;
+        } else if (hitCount >= 1) {
+          celebrateEl.style.display = "block";
+          celebrateEl.innerHTML = `🎉 <strong>[우리팀 ${hitCount}두 적중 불꽃 점등!]</strong> 삼복승까지는 한 마리 빗나갔습니다 — 1·2·3착 적중 마번에 네온 불빛이 켜졌습니다!`;
+        } else if (totalHits >= 1) {
+          celebrateEl.style.display = "block";
           celebrateEl.innerHTML = `✨ <strong>[1단계 참고마 ${totalHits}두 착순 진입!]</strong> 적중 마번에 네온 불빛이 켜졌습니다!`;
+        } else {
+          celebrateEl.style.display = "none";
         }
       } else {
         celebrateEl.style.display = "none";
