@@ -1704,7 +1704,7 @@
       background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.22));
       border: 1.5px solid #10B981;
     }
-    .bb-version-main { font-size: 12.5px; font-weight: 950; color: #D1FAE5; letter-spacing: -0.3px; }
+    .bb-version-main { font-size: 12.5px; font-weight: 950; color: #D1FAE5; letter-spacing: -0.3px; word-break: keep-all; }
     .bb-version-sub {
       font-size: 11px; font-weight: 900; color: #0B132B; background: #34D399;
       padding: 1px 7px; border-radius: 999px; font-family: 'Chakra Petch', monospace;
@@ -1785,8 +1785,9 @@
 
     <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
     <div class="bb-version-bar">
-      <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R — 👑 우리팀 5두 + 🔗 연계번호 반영</span>
-      <span class="bb-version-sub">v20261218-1055</span>
+      <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R</span>
+      <span class="bb-version-sub">v20261218-1108</span>
+      <span class="bb-version-main" style="color:#A7F3D0;">👑 우리팀 5두 + 🔗 연계번호 반영</span>
     </div>
     <div class="battle-strip-wrap">
       <div class="battle-strip-title">🔥 장태풍 승부처 4경주 — 우리 5두 · 연계번호 (누르면 그 경주로)</div>
@@ -3716,7 +3717,7 @@ ${getKakaoBattleLine()}
         for (let j = i + 1; j < picks.length; j++) {
           const a = picks[i], b = picks[j];
           const pa = r3pct(r, a), pb = r3pct(r, b);
-          out.push({ a: a, b: b, pa: pa, pb: pb, joint: Math.round(pa * pb) / 100 });
+          out.push({ a: a, b: b, pa: pa, pb: pb, joint: Math.round(pa * pb / 10) / 10 });
         }
       }
       out.sort((x, y) => (y.joint - x.joint) || ((y.pa + y.pb) - (x.pa + x.pb)));
@@ -4219,15 +4220,16 @@ ${getKakaoBattleLine()}
       const linkNote = document.getElementById('bb-link-note');
       if (linkGrid) {
         const pairs = linkPairs(r, 3);
+        const hasR3 = aiPickList(r.ai || {}).some(n => r3pct(r, n) > 0);
         linkGrid.innerHTML = pairs.map(p => `
           <div class="link-chip">
             <div class="link-pair">${p.a}-${p.b}</div>
-            <div class="link-sub">동반 ${p.joint}%</div>
+            <div class="link-sub">${hasR3 ? '동반 ' + p.joint + '%' : '연계'}</div>
           </div>
         `).join('') || '<div style="color:#94A3B8; font-size:12px;">5두 편성 대기</div>';
 
         const rep = todayRepeatNumbers();
-        let foot = '※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값';
+        let foot = hasR3 ? '※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값' : '※ 3착내율 자료 없음 — 우리 5두 조합만 표시';
         if (rep.length) foot += '<br>🔁 오늘 계속 따라오는 번호: ' + rep.map(x => x.n + '(' + x.c + '회)').join(' · ');
         if (linkFoot) linkFoot.innerHTML = foot;
 
