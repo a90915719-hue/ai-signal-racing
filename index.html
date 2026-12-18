@@ -1676,6 +1676,57 @@
       }
     }
 
+    /* ===== 12-18 신설: 🔗 연계번호 박스 / 상단 버전·승부처 스트립 ===== */
+    .link-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .link-chip {
+      background: linear-gradient(160deg, rgba(8,145,178,0.32) 0%, rgba(15,23,42,0.94) 100%);
+      border: 2px solid #38BDF8; border-radius: 12px; padding: 7px 3px; text-align: center;
+      box-shadow: 0 0 14px rgba(56,189,248,0.4); min-width: 0;
+    }
+    .link-chip .link-pair {
+      font-size: 26px; font-weight: 950; color: #E0F2FE; line-height: 1.12;
+      letter-spacing: 0.5px; text-shadow: 0 0 12px rgba(56,189,248,0.9);
+      font-family: 'Chakra Petch', Pretendard, monospace; white-space: nowrap;
+    }
+    .link-chip .link-sub { font-size: 10.5px; font-weight: 900; color: #7DD3FC; margin-top: 2px; }
+    .link-foot { margin-top: 7px; font-size: 10.5px; color: #94A3B8; line-height: 1.5; }
+    .link-note {
+      margin-top: 6px; font-size: 11.5px; font-weight: 800; line-height: 1.55;
+      color: #E2E8F0; background: rgba(127,29,29,0.28); border: 1px solid rgba(239,68,68,0.6);
+      border-radius: 9px; padding: 7px 9px;
+    }
+    .link-note .good { color: #6EE7B7; font-weight: 950; }
+    .link-note .warn { color: #FCD34D; font-weight: 950; }
+
+    .bb-version-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: center;
+      margin: 8px 0 4px; padding: 7px 10px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.22));
+      border: 1.5px solid #10B981;
+    }
+    .bb-version-main { font-size: 12.5px; font-weight: 950; color: #D1FAE5; letter-spacing: -0.3px; }
+    .bb-version-sub {
+      font-size: 11px; font-weight: 900; color: #0B132B; background: #34D399;
+      padding: 1px 7px; border-radius: 999px; font-family: 'Chakra Petch', monospace;
+    }
+    .battle-strip-wrap { margin: 6px 0 2px; }
+    .battle-strip-title { font-size: 12px; font-weight: 950; color: #FCA5A5; margin-bottom: 4px; }
+    .battle-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .battle-chip {
+      flex: 0 0 auto; min-width: 118px; cursor: pointer; border-radius: 11px; padding: 6px 9px;
+      background: linear-gradient(135deg, rgba(127,29,29,0.75), rgba(15,23,42,0.96));
+      border: 1.5px solid #EF4444; box-shadow: 0 0 10px rgba(239,68,68,0.4);
+    }
+    .battle-chip .bc-top { font-size: 11.5px; font-weight: 950; color: #FCA5A5; }
+    .battle-chip .bc-picks { font-size: 13px; font-weight: 950; color: #FFFFFF; margin-top: 2px; letter-spacing: 0.3px; }
+    .battle-chip .bc-link { font-size: 11.5px; font-weight: 900; color: #7DD3FC; margin-top: 1px; }
+    .ribbon-picks { font-size: 11.5px; font-weight: 950; color: #A7F3D0; margin: 2px 0; letter-spacing: 0.2px; }
+    @media (max-width: 640px) {
+      .link-chip .link-pair { font-size: 23px; }
+      .link-chip .link-sub { font-size: 9.5px; }
+      .bb-version-main { font-size: 11.5px; }
+    }
+
   </style>
 
   <link rel="manifest" href="manifest.json">
@@ -1732,6 +1783,16 @@
       </div>
     </div>
 
+    <!-- 12-18 신설: 오늘 날짜·버전 표기 + 장태풍 승부처 요약 -->
+    <div class="bb-version-bar">
+      <span class="bb-version-main">📅 2026-12-18(금) 부경 10R · 제주 7R — 👑 우리팀 5두 + 🔗 연계번호 반영</span>
+      <span class="bb-version-sub">v20261218-1055</span>
+    </div>
+    <div class="battle-strip-wrap">
+      <div class="battle-strip-title">🔥 장태풍 승부처 4경주 — 우리 5두 · 연계번호 (누르면 그 경주로)</div>
+      <div class="battle-strip" id="battleStrip"></div>
+    </div>
+
     <!-- 상단 퀵 트랙 리본 (서울 / 부경 / 타임 한눈에!) -->
     <!-- 12/13 정정: KRA meet 3 = 부경(영남). 화면 표기는 부경, 내부 CSS 클래스·id 이름(jeju)은 그대로 둠 -->
     <div class="quick-ribbon-container">
@@ -1781,7 +1842,32 @@
         🎉 [대적중 성공!] 적중 마번에 네온 불꽃이 점등되었습니다!
       </div>
 
-      <!-- 1단: 예상가 참고 5두 마번 (상단 배치) -->
+      <!-- 1단(최상단): 우리팀 최종 마번 5두 — 발주 정보 바로 아래, 가장 크게 -->
+      <div class="stage-section" id="bb-our-section" style="border:2.5px solid rgba(16,185,129,0.95); background:linear-gradient(160deg, rgba(6,78,59,0.55), rgba(13,20,38,0.92)); box-shadow:0 0 22px rgba(16,185,129,0.35);">
+        <div class="stage-header" style="margin-bottom:8px;">
+          <div class="stage-title" style="color:#34D399; font-size:16px;">
+            <span>👑 우리팀 최종 마번 (5두)</span>
+          </div>
+          <span style="font-size:11px; color:#A7F3D0;">적중 시 불꽃 점등</span>
+        </div>
+        <div class="picks-grid-3" id="bb-ai-grid"></div>
+        <div id="bb-ai-desc" style="display:none; margin-top:9px; font-size:12px; line-height:1.55; color:#CBD5E1;"></div>
+      </div>
+
+      <!-- 2단: 🔗 연계번호 (우리 5두 바로 아래, 신설) -->
+      <div class="stage-section" id="bb-link-section" style="border:2px solid rgba(56,189,248,0.9); background:linear-gradient(160deg, rgba(8,47,73,0.55), rgba(13,20,38,0.92)); box-shadow:0 0 18px rgba(56,189,248,0.28);">
+        <div class="stage-header" style="margin-bottom:6px;">
+          <div class="stage-title" style="color:#38BDF8; font-size:15px;">
+            <span>🔗 연계번호</span>
+          </div>
+          <span style="font-size:10.5px; color:#BAE6FD;">우리 5두 동반 3착 상위</span>
+        </div>
+        <div class="link-grid" id="bb-link-grid"></div>
+        <div class="link-foot" id="bb-link-foot">※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값</div>
+        <div class="link-note" id="bb-link-note" style="display:none;"></div>
+      </div>
+
+      <!-- 3단: 예상가 참고 5두 마번 (우리팀 아래로 이동) -->
       <div class="stage-section" id="bb-exp-section" style="border-color: rgba(245,158,11,0.55); margin-bottom:10px;">
         <div class="stage-header" style="margin-bottom:6px;">
           <div class="stage-title" style="color:var(--gold); font-size:13.5px;">
@@ -1790,18 +1876,6 @@
           <span style="font-size:11px; color:#94A3B8;">확정 시 자동 점등</span>
         </div>
         <div class="picks-grid-5" id="bb-exp-grid"></div>
-      </div>
-
-      <!-- 2단: 우리팀 최종 마번 (예상가 마번 바로 아래 배치) -->
-      <div class="stage-section" style="border-color: rgba(16,185,129,0.75);">
-        <div class="stage-header" style="margin-bottom:8px;">
-          <div class="stage-title" style="color:var(--green);">
-            <span>👑 우리팀 최종 마번</span>
-          </div>
-          <span style="font-size:11px; color:#A7F3D0;">적중 시 불꽃 점등</span>
-        </div>
-        <div class="picks-grid-3" id="bb-ai-grid"></div>
-        <div id="bb-ai-desc" style="display:none; margin-top:9px; font-size:12px; line-height:1.55; color:#CBD5E1;"></div>
       </div>
 
       <!-- 예상가 지목 상세 (신승욱 · 별대박 · 장태풍) -->
@@ -1982,7 +2056,7 @@
         🏇 [AI 신호등 가족] 12/18(금) 금요경마(부경 10R + 제주 7R) 실시간 5두압축 전광판!<br>
         형이 정밀 분석해서 완성한 실시간 라이브 전광판이다.<br>
         🔗 [실시간 전광판]: <span id="previewLink">--</span><br>
-        🔥 부경6R 16:05 우리 5두: 11 · 4 · 2 · 10 · 7 (별대박 7번 -5kg·고배당) — 남은 승부처 ①부경7R 16:55 (별대박 메인) ②서울9R 17:25 (별대박 메인 A+) ③서울10R 17:55 (별대박 1번)
+        <span id="previewBattle">🔥 오늘 장태풍 승부처 4경주 — 우리 5두 + 연계번호</span>
       </div>
 
       <button style="width:100%; background:#1E293B; color:#94A3B8; font-weight:700; font-size:12px; padding:9px; border:none; border-radius:8px; margin-top:12px; cursor:pointer;" onclick="closeKakaoModal()">
@@ -2084,6 +2158,7 @@
       "h5": "1"
     },
     "axis": "8",
+    "r3": {"1": 0.0, "2": 67.0, "3": 33.0, "4": 0.0, "5": 50.0, "6": 0.0, "7": 0.0, "8": 50.0, "9": 0.0, "10": 0.0, "11": 0.0},
     "aiTags": {
       "8": "공식 1전 2착·진겸",
       "2": "3·3착·다실바",
@@ -2153,6 +2228,7 @@
       "h5": "8"
     },
     "axis": "11",
+    "r3": {"1": 0.0, "2": 20.0, "3": 0.0, "4": 12.0, "5": 0.0, "6": 0.0, "7": 0.0, "8": 0.0, "9": 0.0, "10": 0.0, "11": 25.0},
     "aiTags": {
       "11": "공식 5·4착·서승운",
       "2": "3·7착·게이트2",
@@ -2230,6 +2306,8 @@
       "h5": "8"
     },
     "axis": "9",
+    "r3": {"1": 33.0, "2": 20.0, "3": 0.0, "4": 29.0, "5": 0.0, "6": 14.0, "7": 0.0, "8": 0.0, "9": 50.0, "10": 12.0, "11": 0.0},
+    "tp": {"pos": ["9", "8", "2", "3", "6"], "neg": []},
     "aiTags": {
       "9": "3·2·5·10착·다실바",
       "1": "8·5·2·3착",
@@ -2299,6 +2377,7 @@
       "h5": "2"
     },
     "axis": "6",
+    "r3": {"1": 8.0, "2": 0.0, "3": 20.0, "4": 0.0, "5": 0.0, "6": 33.0, "7": 0.0, "8": 0.0, "9": 30.0, "10": 0.0, "11": 12.0},
     "aiTags": {
       "6": "감량 -1kg·8·4·3착",
       "9": "4·6착·최시대",
@@ -2370,6 +2449,8 @@
       "h5": "8"
     },
     "axis": "6",
+    "r3": {"1": 24.0, "2": 43.0, "3": 12.0, "4": 9.0, "5": 50.0, "6": 57.0, "7": 38.0, "8": 33.0, "9": 0.0, "10": 40.0, "11": 25.0},
+    "tp": {"pos": ["11", "5", "9"], "neg": ["10", "2"]},
     "aiTags": {
       "6": "2·9·2·5착·감량 -1.5·7전 0승",
       "5": "2·2·3·11착·감량 -1.5",
@@ -2439,6 +2520,7 @@
       "h5": "6"
     },
     "axis": "3",
+    "r3": {"1": 62.0, "2": 33.0, "3": 50.0, "4": 12.0, "5": 50.0, "6": 18.0, "7": 0.0, "8": 7.0, "9": 0.0, "10": 20.0, "11": 50.0},
     "aiTags": {
       "3": "2·1·2·5착·4전 1승",
       "1": "1·3·8·2착·+2.0kg",
@@ -2508,6 +2590,7 @@
       "h5": "5"
     },
     "axis": "8",
+    "r3": {"1": 43.0, "2": 50.0, "3": 55.0, "4": 31.0, "5": 43.0, "6": 44.0, "7": 29.0, "8": 86.0, "9": 40.0, "10": 33.0, "11": 67.0},
     "aiTags": {
       "8": "2·1·3·1착·감량 -3.5·2세",
       "11": "감량 -4kg·2·3·6·10",
@@ -2577,6 +2660,7 @@
       "h5": "5"
     },
     "axis": "1",
+    "r3": {"1": 50.0, "2": 33.0, "3": 29.0, "4": 55.0, "5": 14.0, "6": 45.0, "7": 46.0, "8": 7.0, "9": 19.0, "10": 56.0, "11": 0.0},
     "aiTags": {
       "1": "2·1·2·5착·서승운",
       "4": "R49·3·7·5·5",
@@ -2646,6 +2730,7 @@
       "h5": "3"
     },
     "axis": "6",
+    "r3": {"1": 36.0, "2": 20.0, "3": 25.0, "4": 40.0, "5": 20.0, "6": 78.0, "7": 25.0, "8": 43.0, "9": 0.0, "10": 0.0, "11": 45.0},
     "aiTags": {
       "6": "2·1·2·3착·168일 휴양",
       "11": "감량 -4kg·눈가리개 교체",
@@ -2715,6 +2800,7 @@
       "h5": "10"
     },
     "axis": "7",
+    "r3": {"1": 27.0, "2": 56.0, "3": 14.0, "4": 60.0, "5": 36.0, "6": 45.0, "7": 67.0, "8": 60.0, "9": 22.0, "10": 27.0, "11": 18.0},
     "aiTags": {
       "7": "공식 4전 1승·2착 2회·감량 -3.5",
       "8": "7·1·1·2착·R63",
@@ -2783,6 +2869,7 @@
       "h5": "9"
     },
     "axis": "7",
+    "r3": {"1": 9.0, "2": 0.0, "3": 33.0, "4": 11.0, "5": 33.0, "6": 20.0, "7": 50.0, "8": 0.0, "9": 17.0, "10": 0.0},
     "aiTags": {
       "7": "공식 2전 2착·2착",
       "3": "공식 1전 4착·임재광",
@@ -2851,6 +2938,7 @@
       "h5": "8"
     },
     "axis": "10",
+    "r3": {"1": 38.0, "2": 43.0, "3": 27.0, "4": 25.0, "5": 25.0, "6": 22.0, "7": 0.0, "8": 15.0, "9": 57.0, "10": 42.0},
     "aiTags": {
       "10": "R20·5·1·1·2착·60kg",
       "9": "4·1·2·6착·119일 휴양",
@@ -2921,6 +3009,8 @@
       "h5": "4"
     },
     "axis": "10",
+    "r3": {"1": 6.0, "2": 40.0, "3": 10.0, "4": 18.0, "5": 40.0, "6": 13.0, "7": 11.0, "8": 50.0, "9": 33.0, "10": 62.0},
+    "tp": {"pos": ["2", "5", "8"], "neg": ["4", "9"]},
     "aiTags": {
       "10": "2·1·3·4착·54.5kg",
       "8": "2·4·3·6착·감량 -2.5",
@@ -2991,6 +3081,8 @@
       "h5": "1"
     },
     "axis": "10",
+    "r3": {"1": 33.0, "2": 45.0, "3": 21.0, "4": 25.0, "5": 43.0, "6": 23.0, "7": 30.0, "8": 25.0, "9": 44.0, "10": 56.0},
+    "tp": {"pos": ["1", "10"], "neg": []},
     "aiTags": {
       "10": "3·2·3·5착·감량 -2.5",
       "2": "1·5·6·8착·R+7",
@@ -3059,6 +3151,7 @@
       "h5": "8"
     },
     "axis": "6",
+    "r3": {"1": 29.0, "2": 35.0, "3": 12.0, "4": 29.0, "5": 20.0, "6": 56.0, "7": 27.0, "8": 33.0, "9": 42.0, "10": 53.0},
     "aiTags": {
       "6": "3·2·5·7착·R40·60kg",
       "10": "4·2·6·3착·R38",
@@ -3127,6 +3220,7 @@
       "h5": "9"
     },
     "axis": "6",
+    "r3": {"1": 33.0, "2": 46.0, "3": 14.0, "4": 60.0, "5": 62.0, "6": 71.0, "7": 11.0, "8": 38.0, "9": 29.0, "10": 23.0},
     "aiTags": {
       "6": "5·3·3·1착·70일 휴양",
       "5": "6·1·6·4착·R58",
@@ -3195,6 +3289,7 @@
       "h5": "3"
     },
     "axis": "9",
+    "r3": {"1": 30.0, "2": 50.0, "3": 40.0, "4": 75.0, "5": 33.0, "6": 67.0, "7": 22.0, "8": 60.0, "9": 73.0, "10": 25.0},
     "aiTags": {
       "9": "1·4·2·1착·감량 -4.5·R+11",
       "8": "4·1·1·1착·R77·+5.0",
@@ -3322,6 +3417,15 @@
     }
 
     // ====== 카카오톡 스마트 공유 엔진 ======
+    // 오늘 장태풍 승부처 + 우리 5두 + 연계번호 한 줄 (카톡용)
+    function getKakaoBattleLine() {
+      const list = RACES.filter(r => r.tp && (r.tp.pos || []).length);
+      if (!list.length) return '';
+      return '🔥 오늘 장태풍 승부처 ' + list.length + '경주\n' + list.map(r =>
+        '• ' + r.shortTitle + ' ' + r.time + ' — 👑 ' + aiPickList(r.ai || {}).join('·') + ' / 🔗 ' + linkText(r, 2)
+      ).join('\n');
+    }
+
     function getKakaoShareText() {
       const liveLink = 'https://a90915719-hue.github.io/ai-signal-racing/';
       return `[🚦 AI 신호등 가족 | 별대박·장태풍·신승욱 실시간 경마 전광판]
@@ -3340,12 +3444,17 @@ ${liveLink}
 🔥 [전광판 자동 기능]
 • 매주 금·토·일 신승욱 예상 + 실시간 인기도 + KRA 독자데이터로 중·고배당 승부처 자동 세팅
 • 중반(12:30경)·후반(15:00경) 당일 연계번호·실시간 인기도로 5두 자동 업그레이드
+• 카드 맨 위에 👑 우리팀 5두 + 🔗 연계번호(동반 3착 상위 3쌍) 바로 표시
+
+${getKakaoBattleLine()}
 • 경기 종료 즉시 1·2·3착 마번 + 인기도 자동 기입 & 적중 시 네온 불꽃 점등!`;
     }
 
     function openKakaoModal() {
       const previewLink = document.getElementById('previewLink');
       if (previewLink) previewLink.innerText = window.location.href;
+      const previewBattle = document.getElementById('previewBattle');
+      if (previewBattle) previewBattle.innerHTML = getKakaoBattleLine().replace(/\n/g, '<br>');
       const modal = document.getElementById('kakaoModal');
       if (modal) modal.style.display = 'flex';
     }
@@ -3533,6 +3642,7 @@ ${liveLink}
           <div class="ribbon-name">${r.shortTitle}</div>
           <div style="font-size:13px; font-weight:950; padding:3px 7px; border-radius:6px; margin:3px 0; white-space:nowrap; background:${r.payoutType === '고배당' ? '#DC2626' : (r.payoutType === '중·고배당' ? '#F59E0B' : '#334155')}; color:${r.payoutType === '고배당' ? '#FFFFFF' : (r.payoutType === '중·고배당' ? '#0B132B' : '#F8FAFC')}; border:1.5px solid ${r.payoutType === '고배당' ? '#FCA5A5' : (r.payoutType === '중·고배당' ? '#FEF08A' : '#94A3B8')}; box-shadow:${r.payoutType === '고배당' ? '0 0 10px rgba(239,68,68,0.65)' : (r.payoutType === '중·고배당' ? '0 0 8px rgba(245,158,11,0.55)' : 'none')};">${r.payoutType === '대기' ? '중반 편성 대기' : (r.payoutType === '고배당' ? '고배당 예상' : (r.payoutType === '중·고배당' ? '중·고배당 예상' : '저배당 예상'))}</div>
           ${expertTagChips(r, 'sm')}
+          ${(() => { const p = aiPickList(r.ai || {}); return p.length ? `<div class="ribbon-picks">👑 ${p.join('·')}</div>` : ''; })()}
           <div class="ribbon-time">${r.time}</div>
           <div class="ribbon-countdown ${cdCls}" id="rb-cd-${r.id}">${td.short}</div>
         `;
@@ -3589,6 +3699,85 @@ ${liveLink}
 
     // ====== 우리 두수(ai.h1~h5) 공통 도우미 ======
     // 토요경마 4두(축 1 + 상대 3)와 일요경마 v3 5두(축 1 + 상대 4)를 같은 코드로 표시한다.
+    // ===== 12-18 신설: 🔗 연계번호 계산 =====
+    // 말의 KRA 최근 3착내율(%) — 경주 데이터 r3 에서 꺼낸다.
+    function r3pct(r, n) {
+      const m = (r && r.r3) || {};
+      const v = m[String(n)];
+      const num = (typeof v === 'number') ? v : parseFloat(String(v === undefined ? 0 : v).replace('%', ''));
+      return isNaN(num) ? 0 : num;
+    }
+
+    // 우리 5두 안에서 '두 말이 함께 3착 안에 들' 추정이 높은 순으로 연계 쌍을 뽑는다.
+    function linkPairs(r, limit) {
+      const picks = aiPickList((r && r.ai) || {});
+      const out = [];
+      for (let i = 0; i < picks.length; i++) {
+        for (let j = i + 1; j < picks.length; j++) {
+          const a = picks[i], b = picks[j];
+          const pa = r3pct(r, a), pb = r3pct(r, b);
+          out.push({ a: a, b: b, pa: pa, pb: pb, joint: Math.round(pa * pb) / 100 });
+        }
+      }
+      out.sort((x, y) => (y.joint - x.joint) || ((y.pa + y.pb) - (x.pa + x.pb)));
+      return out.slice(0, limit || 3);
+    }
+
+    function linkText(r, limit) {
+      return linkPairs(r, limit || 2).map(p => p.a + '-' + p.b).join(' · ');
+    }
+
+    // 오늘 확정된 착순에서 두 번 이상 따라오는 번호 (연계번호 흐름)
+    function todayRepeatNumbers() {
+      const cnt = {};
+      RACES.forEach(r => {
+        const res = r.results || {};
+        if (res.status === '확정' && res.r1 && res.r2 && res.r3) {
+          [res.r1, res.r2, res.r3].forEach(n => {
+            const s = String(n).trim();
+            if (s) cnt[s] = (cnt[s] || 0) + 1;
+          });
+        }
+      });
+      return Object.keys(cnt).map(k => ({ n: k, c: cnt[k] }))
+        .filter(x => x.c >= 2)
+        .sort((a, b) => (b.c - a.c) || (Number(a.n) - Number(b.n)))
+        .slice(0, 6);
+    }
+
+    // 장태풍 지목과 우리 5두가 겹치는지/부딪히는지 한 줄로
+    function taepungNote(r) {
+      const tp = r.tp || null;
+      if (!tp) return '';
+      const picks = aiPickList(r.ai || {});
+      const pos = (tp.pos || []).map(String);
+      const neg = (tp.neg || []).map(String);
+      const hit = pos.filter(n => picks.indexOf(n) >= 0);
+      const clash = neg.filter(n => picks.indexOf(n) >= 0);
+      let s = '📺 장태풍 지목 ' + pos.join('·');
+      if (hit.length) s += ' → <span class="good">우리 5두 겹침 ' + hit.join('·') + '</span>';
+      else s += ' → <span class="warn">우리 5두와 겹침 없음</span>';
+      if (clash.length) s += ' / <span class="warn">부정 ' + clash.join('·') + ' (우리 5두 안)</span>';
+      return s;
+    }
+
+    // 상단 승부처 스트립 (장태풍 지목 경주만)
+    function renderBattleStrip() {
+      const el = document.getElementById('battleStrip');
+      if (!el) return;
+      el.innerHTML = '';
+      RACES.filter(r => r.tp && (r.tp.pos || []).length).forEach(r => {
+        const picks = aiPickList(r.ai || {});
+        const chip = document.createElement('div');
+        chip.className = 'battle-chip';
+        chip.onclick = () => { selectRace(r.id, true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        chip.innerHTML = '<div class="bc-top">' + r.shortTitle + ' ' + r.time + '</div>'
+          + '<div class="bc-picks">👑 ' + picks.join('·') + '</div>'
+          + '<div class="bc-link">🔗 ' + (linkText(r, 2) || '-') + '</div>';
+        el.appendChild(chip);
+      });
+    }
+
     function aiPickList(ai) {
       const src = ai || {};
       const out = [];
@@ -3702,10 +3891,11 @@ ${liveLink}
         } else if (isLive) {
           result3HorsesHtml = `<span style="color:#EF4444; font-weight:900; font-size:12px; text-align:center; display:block;">[진행중]</span>`;
         } else {
-          const pickStr = aiPicks.length ? aiPicks.join(' - ') : '중반 편성 대기';
+          const pickStr = aiPicks.length ? aiPicks.join(' · ') : '중반 편성 대기';
           const pickCntLabel = `우리팀 ${aiPicks.length}두`;
-          const pickFontSize = aiPicks.length >= 5 ? '11.5px' : '14.5px';
-          result3HorsesHtml = `<div style="font-size:${pickFontSize}; font-weight:900; color:#34D399; letter-spacing:0.2px; text-align:center; font-family:'Chakra Petch', monospace;">${pickStr}</div><div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
+          const pickFontSize = aiPicks.length >= 5 ? '14.5px' : '15.5px';
+          const linkLine = aiPicks.length >= 2 ? `<div style="font-size:12px; font-weight:900; color:#7DD3FC; text-align:center; margin-top:2px;">🔗 ${linkText(r, 2)}</div>` : '';
+          result3HorsesHtml = `<div style="font-size:${pickFontSize}; font-weight:950; color:#A7F3D0; letter-spacing:0.4px; text-align:center; font-family:'Chakra Petch', monospace; text-shadow:0 0 8px rgba(52,211,153,0.6);">👑 ${pickStr}</div>${linkLine}<div style="font-size:10px; color:#64748B; text-align:center;">${pickCntLabel} (${td.short})</div>`;
         }
 
         // 상태 및 적중 성과 (이모티콘 제거)
@@ -4023,6 +4213,31 @@ ${liveLink}
         else { aiDescEl.innerHTML = ""; aiDescEl.style.display = "none"; }
       }
 
+      // 🔗 연계번호 박스 (우리 5두 바로 아래)
+      const linkGrid = document.getElementById('bb-link-grid');
+      const linkFoot = document.getElementById('bb-link-foot');
+      const linkNote = document.getElementById('bb-link-note');
+      if (linkGrid) {
+        const pairs = linkPairs(r, 3);
+        linkGrid.innerHTML = pairs.map(p => `
+          <div class="link-chip">
+            <div class="link-pair">${p.a}-${p.b}</div>
+            <div class="link-sub">동반 ${p.joint}%</div>
+          </div>
+        `).join('') || '<div style="color:#94A3B8; font-size:12px;">5두 편성 대기</div>';
+
+        const rep = todayRepeatNumbers();
+        let foot = '※ 동반 % = 두 말 KRA 3착내율을 곱한 추정값';
+        if (rep.length) foot += '<br>🔁 오늘 계속 따라오는 번호: ' + rep.map(x => x.n + '(' + x.c + '회)').join(' · ');
+        if (linkFoot) linkFoot.innerHTML = foot;
+
+        const note = taepungNote(r);
+        if (linkNote) {
+          if (note) { linkNote.innerHTML = note; linkNote.style.display = 'block'; }
+          else { linkNote.innerHTML = ''; linkNote.style.display = 'none'; }
+        }
+      }
+
       // 📺 금요브리핑 유튜브 영상 요약 표출
       const vBox = document.getElementById("bb-video-box");
       const vTitle = document.getElementById("bb-video-title");
@@ -4179,6 +4394,7 @@ ${liveLink}
     renderQuickRibbon();
     
     renderMasterTable();
+    renderBattleStrip();
     const initRace = getNextUpcomingRace();
     const justConfirmed = getJustConfirmedRace();
     if (justConfirmed) {
