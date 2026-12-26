@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-signal-racing-v20261226i';
+const CACHE_NAME = 'ai-signal-racing-v20261226j';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))));
